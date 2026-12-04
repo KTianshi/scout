@@ -1,10 +1,10 @@
 #!/bin/bash
 # Wrapper around `swift build|test|run` that works around a broken Command Line Tools install
-# on this machine (stale files left over from an older CLT version):
+# on some Macs (stale files left over from an older CLT version):
 #   - /Library/Developer/CommandLineTools/usr/include/swift/module.modulemap redefines SwiftBridging
 #   - ManifestAPI/PackageDescription.swiftmodule/*.private.swiftinterface is from an older SwiftPM
 # We hide both with a clang/swift VFS overlay instead of touching system files.
-# The permanent fix is reinstalling CLT (see MORNING.md). If the stale files are gone, this is a no-op.
+# The permanent fix is reinstalling CLT (xcode-select --install after removing the old ones). If the stale files are gone, this is a no-op.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FIX="$ROOT/.build/toolchain-fix"

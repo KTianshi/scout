@@ -1,6 +1,6 @@
 # Session-level evaluation — dev
 
-440 sessions from eval/sessions_scripted.jsonl. Every screen goes through the app's own extractor (`lookout-signals`).
+440 sessions from eval/sessions_scripted.jsonl. Every screen goes through the app's own extractor (`scout-signals`).
 
 ## scripted (148 scam / 292 benign sessions)
 
