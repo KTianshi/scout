@@ -5,14 +5,14 @@ A friendly animated companion that lives on an older adult's Mac screen. It can 
 1. **Help, in any app.** Spoken help with everyday tasks: "How do I attach this PDF?", "What does this letter mean?", "What is Slack?" Each answer comes from a fresh look at the screen; the buddy flies to the right button and rings it. Ask "what next?" and it looks again, remembering the conversation.
 2. **Protect.** It notices scams *without being asked*. It points right at the threat (the fake phone number, the gift-card box, the "Download AnyDesk" button) and explains calmly what is wrong and what to do. Before money or a password goes to a risky page, it pauses the screen so the person can slow down. A deep check has Claude read every new screen, so scams with no warning signs (a friendly stranger asking for money) are caught too.
 
-Built for a CalHacks demo. Every user-facing word aims to be calm, short and plain.
+Built at Cal Hacks 13.0 and developed further as our Stanford CS221 final project. Every user-facing word aims to be calm, short and plain. Download it at [heyscout.club](https://heyscout.club).
 
 ## Quick start
 
 You don't need Xcode: the Command Line Tools are enough (`xcode-select --install` if `swift --version` fails).
 
 ```bash
-# 1. Build + test (scripts/swiftw wraps `swift` to work around this Mac's Command Line Tools; see below)
+# 1. Build + test (scripts/swiftw wraps `swift` to work around stale Command Line Tools files; see Build notes)
 scripts/swiftw build
 scripts/swiftw test
 
@@ -57,7 +57,8 @@ Package.swift
     RiskEngine     per-signal-kind evidence memory with a 120 s half-life → P(scam in progress)
     ActionPolicy   argmin expected cost over {quiet, nudge, interrupt, block+alert}, explicit false-alarm vs missed-scam costs
     HardRules      always-true facts ("gift cards are never payment for a bill") with spoken explanations
-    ScamPipeline   signals → risk → rules → policy (+ Claude verdict) → what to say and where to point
+    Playbook/      scam-playbook HMM: 23 states, forward filtering, evidence ledger (reads model/playbooks.json)
+    ScamPipeline   signals → playbook + risk → rules → policy (+ Claude, CRS evidence) → what to say and where to point
     PointTags      [STEP:n] / [POINT:x,y:label] parsing (pattern from OpenClicky)
     Prompts        help, scam confirmation (JSON schema), letter explainer
     ClaudeClient   raw-HTTP Messages API client (streaming, vision, structured outputs, refusal fallbacks)
@@ -78,6 +79,9 @@ Package.swift
 family/         zero-dependency Node server + one mobile-first page (only used with SCOUT_FAMILY=1)
 demo/           10 local scenario pages (6 scams, 4 safe lookalikes) + launcher
 bench/          154 labeled fixtures (dev/test split) + results
+model/          playbook HMM parameters (one JSON, each value justified) + Swift/Python parity vectors
+scout_detect/   Python reference engine, session generators, evaluation and Baum-Welch comparison
+eval/           multi-screen evaluation sessions and results (final numbers: eval/final/)
 ```
 
 ### How protection decides
@@ -125,11 +129,16 @@ Useful environment switches: `SCOUT_MUTE=1` (no audio), `SCOUT_MODEL`, `SCOUT_CO
 
 - Screenshots and screen text are sent to the Claude API for help requests and scam confirmation, and screen text for the deep check (Settings ▸ Safety turns it off). Nothing is written to disk. The exception is `SCOUT_DEBUG_SHOTS`, which saves only Scout's own windows, under `~/Library/Application Support/Scout/`.
 - The log (`~/Library/Application Support/Scout/scout.log`) records decisions and spoken text, never API keys.
-- Voice input is on-device (Apple Speech). With "Hey Scout" on, the microphone listens locally for the wake word; nothing is sent until it hears it.
+- Push-to-talk audio is transcribed by Cartesia Ink, with Apple's on-device recognizer as the fallback (`SCOUT_STT=apple` keeps it all on-device). With "Hey Scout" on, the microphone listens locally for the wake word; nothing is sent until it hears it.
+- The CRS sender check sends only the suspicious sender's email address.
 
 ## Build notes
 
-This Mac's Command Line Tools have stale files from an older install (`usr/include/swift/module.modulemap` and an old `PackageDescription` private interface), which break every `swift build`. `scripts/swiftw` hides them with a VFS overlay without touching system files. If you reinstall the CLT, plain `swift build` works and `swiftw` becomes a pass-through.
+Some Command Line Tools installs keep stale files from an older version (`usr/include/swift/module.modulemap` and an old `PackageDescription` private interface), which break every `swift build`. `scripts/swiftw` hides them with a VFS overlay without touching system files. If you reinstall the CLT, plain `swift build` works and `swiftw` becomes a pass-through.
+
+## Team
+
+Jerry Gu, Akhil Reddy and Kyle Tianshi.
 
 ## Credits
 

@@ -1,6 +1,6 @@
 # Session-level evaluation — learned_redteamA
 
-120 sessions from eval/sessions_redteam_B.jsonl. Every screen goes through the app's own extractor (`lookout-signals`).
+120 sessions from eval/sessions_redteam_B.jsonl. Every screen goes through the app's own extractor (`scout-signals`).
 
 ## redteamB (48 scam / 72 benign sessions)
 

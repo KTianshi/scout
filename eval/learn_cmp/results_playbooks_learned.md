@@ -1,6 +1,6 @@
 # Session-level evaluation — playbooks_learned
 
-560 sessions from eval/sessions_redteam_B.jsonl, eval/sessions_scripted_test.jsonl. Every screen goes through the app's own extractor (`lookout-signals`).
+560 sessions from eval/sessions_redteam_B.jsonl, eval/sessions_scripted_test.jsonl. Every screen goes through the app's own extractor (`scout-signals`).
 
 ## redteamB (48 scam / 72 benign sessions)
 
